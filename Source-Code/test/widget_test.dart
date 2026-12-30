@@ -1,13 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rainwater_calculator/app.dart';
+import 'package:antora/app.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  testWidgets('Antora app shell renders navigation tabs and switches views', (tester) async {
+    await tester.pumpWidget(const AntoraApp());
+
+    expect(find.text('Antora'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Topics'), findsOneWidget);
+    expect(find.text('Practice'), findsOneWidget);
+    expect(find.text('Reference'), findsOneWidget);
+
+    await tester.tap(find.text('Topics'));
+    await tester.pump();
+    expect(find.text('Organized antonym resources by everyday theme'), findsOneWidget);
+
+    await tester.tap(find.text('Practice'));
+    await tester.pump();
+    expect(find.text('Interactive exercises to strengthen everyday recall'), findsOneWidget);
+
+    await tester.tap(find.text('Reference'));
+    await tester.pump();
+    expect(find.text('Your reusable personal antonym library'), findsOneWidget);
   });
 }
