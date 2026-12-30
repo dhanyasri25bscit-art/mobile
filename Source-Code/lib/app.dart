@@ -46,6 +46,7 @@ class _AntoraAppState extends State<AntoraApp> {
       HomeScreen(
         onExploreTopics: () => setState(() => _selectedIndex = 1),
         onStartPractice: () => setState(() => _selectedIndex = 2),
+        onOpenReference: () => setState(() => _selectedIndex = 3),
       ),
       const TopicsScreen(),
       const PracticeScreen(),

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:antora/app.dart';
@@ -12,19 +13,26 @@ void main() {
 
     expect(find.text('Antora'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Topics'), findsOneWidget);
-    expect(find.text('Practice'), findsOneWidget);
-    expect(find.text('Reference'), findsOneWidget);
+    expect(find.text('Topics'), findsWidgets);
+    expect(find.text('Practice'), findsWidgets);
+    expect(find.text('Reference'), findsWidgets);
+    expect(find.text('Daily Goal'), findsOneWidget);
+    expect(find.text('Learned'), findsOneWidget);
+    expect(find.text('Bookmarked'), findsOneWidget);
 
-    await tester.tap(find.text('Topics'));
+    await tester.tap(find.text('See examples'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hide examples'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.category_outlined).last);
     await tester.pump();
     expect(find.text('Organized antonym resources by everyday theme'), findsOneWidget);
 
-    await tester.tap(find.text('Practice'));
+    await tester.tap(find.byIcon(Icons.quiz_outlined).last);
     await tester.pump();
     expect(find.text('Interactive exercises to strengthen everyday recall'), findsOneWidget);
 
-    await tester.tap(find.text('Reference'));
+    await tester.tap(find.byIcon(Icons.bookmarks_outlined).last);
     await tester.pump();
     expect(find.text('Your reusable personal antonym library'), findsOneWidget);
   });
