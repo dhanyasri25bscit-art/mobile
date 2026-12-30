@@ -34,7 +34,9 @@ void main() {
     await tester.tap(find.text('Antonym Guide'));
     await tester.pumpAndSettle();
     expect(find.text('Gradable Antonyms'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Complementary Antonyms'), 200);
     expect(find.text('Complementary Antonyms'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Relational Antonyms'), 200);
     expect(find.text('Relational Antonyms'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
