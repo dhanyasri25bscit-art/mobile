@@ -1,13 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 
 class PracticeScreen extends StatelessWidget {
-  const PracticeScreen({super.key});
+  const PracticeScreen({super.key, this.initialTopicId});
+
+  /// Optional topic ID used when launched from "Practice This Topic".
+  final String? initialTopicId;
 
   @override
   Widget build(BuildContext context) {
+    final controller = AntoraScope.maybeOf(context);
     final textTheme = Theme.of(context).textTheme;
+    final topic = initialTopicId != null && controller != null
+        ? controller.topicById(initialTopicId!)
+        : null;
 
     return SafeArea(
       child: ListView(
@@ -19,6 +27,16 @@ class PracticeScreen extends StatelessWidget {
             'Interactive exercises to strengthen everyday recall',
             style: textTheme.titleSmall,
           ),
+          if (topic != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Chip(
+                avatar: const Icon(Icons.filter_alt_outlined, size: 16),
+                label: Text('Filtered: ${topic.name}'),
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.xxl),
           const Card(
             child: Padding(

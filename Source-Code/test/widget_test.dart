@@ -39,8 +39,16 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.quiz_outlined).last);
-    await tester.pump();
+    await tester.tap(find.text('Daily Conversation').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Practice This Topic'), findsOneWidget);
+    expect(find.text('Bookmarked'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.view_agenda_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('STEP 1'), findsOneWidget);
+    await tester.tap(find.text('Practice This Topic'));
+    await tester.pumpAndSettle();
+    expect(find.text('Filtered: Daily Conversation'), findsOneWidget);
     expect(find.text('Interactive exercises to strengthen everyday recall'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.bookmarks_outlined).last);

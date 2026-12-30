@@ -21,6 +21,7 @@ class _AntoraAppState extends State<AntoraApp> {
   late final AntoraController _controller;
   late final bool _ownsController;
   int _selectedIndex = 0;
+  String? _practiceTopicId;
 
   @override
   void initState() {
@@ -48,8 +49,13 @@ class _AntoraAppState extends State<AntoraApp> {
         onStartPractice: () => setState(() => _selectedIndex = 2),
         onOpenReference: () => setState(() => _selectedIndex = 3),
       ),
-      const TopicsScreen(),
-      const PracticeScreen(),
+      TopicsScreen(
+        onPracticeTopic: (topicId) => setState(() {
+          _practiceTopicId = topicId;
+          _selectedIndex = 2;
+        }),
+      ),
+      PracticeScreen(initialTopicId: _practiceTopicId),
       const ReferenceScreen(),
     ];
 

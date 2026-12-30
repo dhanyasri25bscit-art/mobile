@@ -5,12 +5,20 @@ import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/topic_icons.dart';
 import 'guide_screen.dart';
+import 'topic_detail_screen.dart';
 
 class TopicsScreen extends StatelessWidget {
-  const TopicsScreen({super.key, this.onTopicSelected});
+  const TopicsScreen({
+    super.key,
+    this.onTopicSelected,
+    this.onPracticeTopic,
+  });
 
   /// Optional callback invoked when a user taps a topic card.
   final ValueChanged<AntonymTopic>? onTopicSelected;
+
+  /// Callback invoked when the user taps "Practice This Topic" inside a topic detail screen.
+  final ValueChanged<String>? onPracticeTopic;
 
   @override
   Widget build(BuildContext context) {
@@ -138,62 +146,20 @@ class TopicsScreen extends StatelessWidget {
                 if (onTopicSelected != null) {
                   onTopicSelected!(topic);
                 } else {
-                  _showTopicPreview(context, topic, controller.pairsForTopic(topic.id));
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => TopicDetailScreen(
+                        topic: topic,
+                        onPracticeTopic: onPracticeTopic,
+                      ),
+                    ),
+                  );
                 }
               },
             ),
             const SizedBox(height: AppSpacing.md),
           ],
         ],
-      ),
-    );
-  }
-
-  void _showTopicPreview(
-    BuildContext context,
-    AntonymTopic topic,
-    List<AntonymPair> pairs,
-  ) {
-    final textTheme = Theme.of(context).textTheme;
-    final polarity = context.polarity;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: AppSpacing.screenPadding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(topic.name, style: textTheme.headlineSmall),
-              const SizedBox(height: AppSpacing.xs),
-              Text(topic.description, style: textTheme.bodySmall),
-              const SizedBox(height: AppSpacing.lg),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final pair in pairs.take(6))
-                    Container(
-                      padding: AppSpacing.chipPadding,
-                      decoration: BoxDecoration(
-                        color: polarity.bridgeSurface,
-                        borderRadius: AppRadius.full,
-                      ),
-                      child: Text(
-                        '${pair.word} ↔ ${pair.antonym}',
-                        style: textTheme.labelMedium?.copyWith(
-                          color: polarity.onBridgeSurface,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-            ],
-          ),
-        ),
       ),
     );
   }
