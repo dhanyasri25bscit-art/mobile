@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -14,49 +16,51 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final polarity = context.polarity;
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        padding: AppSpacing.screenPadding,
         children: [
-          Text(
-            'Antora',
-            style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 4),
+          Text('Antora', style: textTheme.headlineMedium),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             'Language & Communication',
-            style: textTheme.titleMedium?.copyWith(color: colors.onSurfaceVariant),
+            style: textTheme.titleSmall,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xxl),
           Container(
-            padding: const EdgeInsets.all(22),
+            padding: AppSpacing.cardPadding,
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [colors.primary, colors.tertiary]),
-              borderRadius: BorderRadius.circular(24),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [polarity.wordAccent, colors.tertiary],
+              ),
+              borderRadius: AppRadius.cardXl,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'MASTER ANTONYMS',
-                  style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700),
+                  style: textTheme.labelSmall?.copyWith(color: Colors.white70),
                 ),
-                const SizedBox(height: 8),
-                const Text(
+                const SizedBox(height: AppSpacing.sm),
+                Text(
                   'Learn opposites through simple steps and everyday context',
-                  style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                  style: textTheme.headlineSmall?.copyWith(color: Colors.white),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: AppSpacing.xl),
                 Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
                   children: [
                     FilledButton.icon(
                       onPressed: onStartPractice,
                       style: FilledButton.styleFrom(
                         backgroundColor: Colors.white,
-                        foregroundColor: colors.primary,
+                        foregroundColor: polarity.wordAccent,
                       ),
                       icon: const Icon(Icons.quiz),
                       label: const Text('Start practice'),
@@ -73,6 +77,81 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Card(
+            child: Padding(
+              padding: AppSpacing.compactCardPadding,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: AppSpacing.compactCardPadding,
+                      decoration: BoxDecoration(
+                        color: polarity.wordContainer,
+                        borderRadius: AppRadius.cardMd,
+                        border: Border.all(color: polarity.wordBorder),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'WORD',
+                            style: textTheme.labelSmall?.copyWith(color: polarity.wordAccent),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Expand',
+                            style: textTheme.titleLarge?.copyWith(color: polarity.onWordContainer),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                    child: Container(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: polarity.bridgeSurface,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.swap_horiz,
+                        size: 20,
+                        color: polarity.onBridgeSurface,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      padding: AppSpacing.compactCardPadding,
+                      decoration: BoxDecoration(
+                        color: polarity.antonymContainer,
+                        borderRadius: AppRadius.cardMd,
+                        border: Border.all(color: polarity.antonymBorder),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'ANTONYM',
+                            style: textTheme.labelSmall?.copyWith(color: polarity.antonymAccent),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Shrink',
+                            style: textTheme.titleLarge?.copyWith(
+                              color: polarity.onAntonymContainer,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

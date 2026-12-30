@@ -1,30 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 class ReferenceScreen extends StatelessWidget {
   const ReferenceScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        padding: AppSpacing.screenPadding,
         children: [
-          Text(
-            'Reference',
-            style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 4),
+          Text('Reference', style: textTheme.headlineMedium),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             'Your reusable personal antonym library',
-            style: textTheme.titleMedium?.copyWith(color: colors.onSurfaceVariant),
+            style: textTheme.titleSmall,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xxl),
           const Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: AppSpacing.cardPadding,
               child: Text('Saved pairs, notes, and custom entries will appear here.'),
             ),
           ),
