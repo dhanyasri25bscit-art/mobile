@@ -25,8 +25,19 @@ void main() {
     expect(find.text('Hide examples'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.category_outlined).last);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Organized antonym resources by everyday theme'), findsOneWidget);
+    expect(find.text('Daily Conversation'), findsOneWidget);
+    expect(find.text('Emotions & Tone'), findsOneWidget);
+    expect(find.text('Antonym Guide'), findsOneWidget);
+
+    await tester.tap(find.text('Antonym Guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gradable Antonyms'), findsOneWidget);
+    expect(find.text('Complementary Antonyms'), findsOneWidget);
+    expect(find.text('Relational Antonyms'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.quiz_outlined).last);
     await tester.pump();
