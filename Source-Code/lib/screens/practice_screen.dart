@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
+import 'quiz_screen.dart';
 
 /// Describes a configured practice session ready to launch.
 @immutable
@@ -100,6 +101,19 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
     if (widget.onStartSession != null) {
       widget.onStartSession!(config);
+      return;
+    }
+
+    if (config.mode == PracticeMode.contextQuiz) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => QuizScreen(
+            pairs: config.pairs,
+            scopeLabel: config.scopeLabel,
+            topicId: config.topicId,
+          ),
+        ),
+      );
       return;
     }
 
