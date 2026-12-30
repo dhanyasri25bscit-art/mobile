@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
+import 'flashcard_screen.dart';
 import 'match_game_screen.dart';
 import 'quiz_screen.dart';
 
@@ -122,6 +123,19 @@ class _PracticeScreenState extends State<PracticeScreen> {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => MatchGameScreen(
+            pairs: config.pairs,
+            scopeLabel: config.scopeLabel,
+            topicId: config.topicId,
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (config.mode == PracticeMode.flashcards) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => FlashcardScreen(
             pairs: config.pairs,
             scopeLabel: config.scopeLabel,
             topicId: config.topicId,
