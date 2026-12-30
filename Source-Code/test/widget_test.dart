@@ -1,11 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:antora/app.dart';
 import 'package:antora/theme/app_theme.dart';
 
 void main() {
   testWidgets('Antora app shell renders navigation tabs and switches views', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const AntoraApp());
+    await tester.pumpAndSettle();
 
     expect(find.text('Antora'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
