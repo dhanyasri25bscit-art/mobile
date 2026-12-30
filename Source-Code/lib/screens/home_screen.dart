@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/topic_icons.dart';
+import 'search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -71,6 +72,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
+              IconButton(
+                onPressed: () => SearchScreen.show(context),
+                tooltip: 'Search antonyms',
+                icon: const Icon(Icons.search_rounded),
+              ),
+              const SizedBox(width: AppSpacing.xs),
               Semantics(
                 label: '$streakDays day practice streak',
                 child: Container(

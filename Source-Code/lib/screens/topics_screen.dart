@@ -5,6 +5,7 @@ import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/topic_icons.dart';
 import 'guide_screen.dart';
+import 'search_screen.dart';
 import 'topic_detail_screen.dart';
 
 class TopicsScreen extends StatelessWidget {
@@ -42,6 +43,38 @@ class TopicsScreen extends StatelessWidget {
             style: textTheme.titleSmall,
           ),
           const SizedBox(height: AppSpacing.lg),
+
+          // ── Fast Search Entry Bar ─────────────────────────────────────────
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => SearchScreen.show(context),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.search_rounded, color: colors.onSurfaceVariant),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'Search words, opposites, examples, notes…',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.md),
 
           // ── Overall Summary Strip ─────────────────────────────────────────
           Container(
