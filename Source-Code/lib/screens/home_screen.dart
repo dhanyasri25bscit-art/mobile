@@ -5,7 +5,9 @@ import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/topic_icons.dart';
 import 'history_screen.dart';
+import 'onboarding_screen.dart';
 import 'search_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -78,6 +80,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 tooltip: 'Search antonyms',
                 icon: const Icon(Icons.search_rounded),
               ),
+              IconButton(
+                onPressed: () => SettingsScreen.show(context),
+                tooltip: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
+              ),
               const SizedBox(width: AppSpacing.xs),
               Semantics(
                 label: '$streakDays day practice streak',
@@ -127,6 +134,43 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
+
+          if (!controller.settings.onboardingDone) ...[
+            const SizedBox(height: AppSpacing.md),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => OnboardingScreen.show(context),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.explore_outlined, color: polarity.wordAccent),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('New to Antora?', style: textTheme.titleSmall?.copyWith(color: colors.onSurface)),
+                            Text('Take the 3-step quick tour', style: textTheme.bodySmall),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => controller.updateSettings(
+                          controller.settings.copyWith(onboardingDone: true),
+                        ),
+                        child: const Text('Dismiss'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
 
           const SizedBox(height: AppSpacing.xl),
 

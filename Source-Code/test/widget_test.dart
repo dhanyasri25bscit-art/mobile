@@ -17,9 +17,11 @@ void main() {
     expect(find.text('Practice'), findsWidgets);
     expect(find.text('Reference'), findsWidgets);
     expect(find.text('Daily Goal'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Learned'), 200);
     expect(find.text('Learned'), findsOneWidget);
     expect(find.text('Bookmarked'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('See examples'), -200);
     await tester.tap(find.text('See examples'));
     await tester.pumpAndSettle();
     expect(find.text('Hide examples'), findsOneWidget);

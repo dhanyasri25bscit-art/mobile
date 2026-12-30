@@ -23,6 +23,44 @@ abstract final class AppTheme {
         polarity: PolarityColors.dark,
       );
 
+  static ThemeData get lightHighContrast => _buildTheme(
+        brightness: Brightness.light,
+        colorScheme: _lightColorScheme.copyWith(
+          primary: const Color(0xFF0D3566),
+          secondary: const Color(0xFF832D0F),
+          onSurface: const Color(0xFF000000),
+          onSurfaceVariant: const Color(0xFF2B3540),
+          outline: const Color(0xFF3E4A59),
+          outlineVariant: const Color(0xFF6B7888),
+        ),
+        polarity: PolarityColors.light.copyWith(
+          wordAccent: const Color(0xFF0D3566),
+          wordBorder: const Color(0xFF4D77A8),
+          antonymAccent: const Color(0xFF832D0F),
+          antonymBorder: const Color(0xFFBF6544),
+        ),
+        highContrast: true,
+      );
+
+  static ThemeData get darkHighContrast => _buildTheme(
+        brightness: Brightness.dark,
+        colorScheme: _darkColorScheme.copyWith(
+          primary: const Color(0xFFB5D8FF),
+          secondary: const Color(0xFFFFCBB5),
+          onSurface: const Color(0xFFFFFFFF),
+          onSurfaceVariant: const Color(0xFFDCE4EE),
+          outline: const Color(0xFF9EB0C4),
+          outlineVariant: const Color(0xFF6F8094),
+        ),
+        polarity: PolarityColors.dark.copyWith(
+          wordAccent: const Color(0xFFB5D8FF),
+          wordBorder: const Color(0xFF7CB4F0),
+          antonymAccent: const Color(0xFFFFCBB5),
+          antonymBorder: const Color(0xFFFFA07D),
+        ),
+        highContrast: true,
+      );
+
   static final ColorScheme _lightColorScheme = ColorScheme.fromSeed(
     seedColor: primarySeed,
     brightness: Brightness.light,
@@ -180,10 +218,12 @@ abstract final class AppTheme {
     required Brightness brightness,
     required ColorScheme colorScheme,
     required PolarityColors polarity,
+    bool highContrast = false,
   }) {
     final isDark = brightness == Brightness.dark;
-    final scaffoldBackground =
-        isDark ? const Color(0xFF0E141B) : const Color(0xFFF5F7FA);
+    final scaffoldBackground = highContrast
+        ? (isDark ? const Color(0xFF05080C) : const Color(0xFFFFFFFF))
+        : (isDark ? const Color(0xFF0E141B) : const Color(0xFFF5F7FA));
     final textTheme = _buildTextTheme(colorScheme);
 
     return ThemeData(
@@ -207,7 +247,10 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.cardLg,
-          side: BorderSide(color: colorScheme.outlineVariant),
+          side: BorderSide(
+            color: colorScheme.outlineVariant,
+            width: highContrast ? 1.5 : 1,
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(

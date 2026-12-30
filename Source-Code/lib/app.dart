@@ -68,8 +68,12 @@ class _AntoraAppState extends State<AntoraApp> {
           return MaterialApp(
             title: 'Antora',
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
+            theme: settings.highContrast
+                ? AppTheme.lightHighContrast
+                : AppTheme.light,
+            darkTheme: settings.highContrast
+                ? AppTheme.darkHighContrast
+                : AppTheme.dark,
             themeMode: settings.themeMode,
             builder: (context, child) {
               if (!settings.largeText) return child ?? const SizedBox.shrink();
