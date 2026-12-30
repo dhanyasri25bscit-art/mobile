@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/antonym_visualizer.dart';
+import 'practice_result_screen.dart';
 
 class FlashcardScreen extends StatefulWidget {
   const FlashcardScreen({
@@ -30,12 +31,28 @@ class _FlashcardScreenState extends State<FlashcardScreen>
   late final AnimationController _flipController;
   late final Animation<double> _flipAnimation;
 
+  final Set<String> _initiallyMasteredIds = {};
+  bool _capturedInitialMastery = false;
   int _currentIndex = 0;
   bool _isFlipped = false;
   bool _saving = false;
   final List<String> _missedPairIds = [];
   int _gotItCount = 0;
   PracticeSession? _completedSession;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_capturedInitialMastery) {
+      final controller = AntoraScope.of(context);
+      for (final pair in widget.pairs) {
+        if (controller.progressFor(pair.id).masteryLevel == MasteryLevel.mastered) {
+          _initiallyMasteredIds.add(pair.id);
+        }
+      }
+      _capturedInitialMastery = true;
+    }
+  }
 
   @override
   void initState() {
@@ -93,10 +110,11 @@ class _FlashcardScreenState extends State<FlashcardScreen>
     }
 
     setState(() => _saving = true);
+    final practicedIds = widget.pairs.map((p) => p.id).toList();
     final session = await controller.recordPracticeSession(
       mode: PracticeMode.flashcards,
       topicId: widget.topicId,
-      practicedPairIds: widget.pairs.map((p) => p.id).toList(),
+      practicedPairIds: practicedIds,
       missedPairIds: _missedPairIds,
     );
 
@@ -106,10 +124,21 @@ class _FlashcardScreenState extends State<FlashcardScreen>
       return;
     }
 
-    setState(() {
-      _saving = false;
-      _completedSession = session;
-    });
+    final newlyMastered = practicedIds
+        .where((id) =>
+            !_initiallyMasteredIds.contains(id) &&
+            controller.progressFor(id).masteryLevel == MasteryLevel.mastered)
+        .toList(growable: false);
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => PracticeResultScreen(
+          session: session,
+          scopeLabel: widget.scopeLabel,
+          newlyMasteredPairIds: newlyMastered,
+        ),
+      ),
+    );
   }
 
   void _restart() {

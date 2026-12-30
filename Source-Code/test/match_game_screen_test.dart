@@ -53,16 +53,18 @@ void main() {
     expect(find.text('1/2'), findsOneWidget);
     expect(find.text(first.simpleExplanation), findsOneWidget);
 
-    // Match second pair -> complete
+    // Match second pair -> PracticeResultScreen
     await tester.tap(find.text(cap(second.word)));
     await tester.pump();
     await tester.tap(find.text(cap(second.antonym)));
     await tester.pumpAndSettle();
-    expect(find.text('All Pairs Matched!'), findsOneWidget);
+    expect(find.text('Session Results'), findsOneWidget);
+    expect(find.text('0/2'), findsOneWidget);
     expect(controller.practiceHistory.length, 1);
 
-    // Replay resets board
-    await tester.tap(find.text('Play Again'));
+    // Retry Missed launches MatchGameScreen again
+    await tester.scrollUntilVisible(find.text('Retry Missed'), 200);
+    await tester.tap(find.text('Retry Missed'));
     await tester.pumpAndSettle();
     expect(find.text('0/2'), findsOneWidget);
     expect(find.text('0 moves'), findsOneWidget);

@@ -5,6 +5,7 @@ import '../providers/antora_controller.dart';
 import '../services/quiz_generator.dart';
 import '../theme/app_theme.dart';
 import '../widgets/antonym_visualizer.dart';
+import 'practice_result_screen.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({
@@ -88,10 +89,15 @@ class _QuizScreenState extends State<QuizScreen> {
     setState(() => _saving = true);
 
     final controller = AntoraScope.of(context);
+    final practicedIds = _questions.map((q) => q.pair.id).toList();
+    final previouslyMastered = practicedIds
+        .where((id) => controller.progressFor(id).masteryLevel == MasteryLevel.mastered)
+        .toSet();
+
     final session = await controller.recordPracticeSession(
       mode: PracticeMode.contextQuiz,
       topicId: widget.topicId,
-      practicedPairIds: _questions.map((q) => q.pair.id).toList(),
+      practicedPairIds: practicedIds,
       missedPairIds: _missedPairIds,
     );
 
@@ -101,10 +107,21 @@ class _QuizScreenState extends State<QuizScreen> {
       return;
     }
 
-    setState(() {
-      _saving = false;
-      _completedSession = session;
-    });
+    final newlyMastered = practicedIds
+        .where((id) =>
+            !previouslyMastered.contains(id) &&
+            controller.progressFor(id).masteryLevel == MasteryLevel.mastered)
+        .toList(growable: false);
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => PracticeResultScreen(
+          session: session,
+          scopeLabel: widget.scopeLabel,
+          newlyMasteredPairIds: newlyMastered,
+        ),
+      ),
+    );
   }
 
   @override

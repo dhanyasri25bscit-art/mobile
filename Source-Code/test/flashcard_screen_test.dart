@@ -48,8 +48,9 @@ void main() {
 
     await tester.tap(find.text('Got It'));
     await tester.pumpAndSettle();
-    expect(find.text('Review Complete'), findsOneWidget);
-    expect(find.text('Got it: 1 · Still learning: 1'), findsOneWidget);
+    expect(find.text('Session Results'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('Review Missed Pairs (1)'), findsOneWidget);
     expect(controller.practiceHistory.length, 1);
   });
 }

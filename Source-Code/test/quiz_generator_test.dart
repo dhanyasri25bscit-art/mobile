@@ -91,7 +91,9 @@ void main() {
     await tester.tap(find.text('Finish Session'));
     await tester.pumpAndSettle();
 
-    expect(find.text('100% Accuracy'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('2/2'), findsOneWidget);
+    expect(find.text('Back to Practice'), findsOneWidget);
     expect(controller.practiceHistory.length, 1);
     expect(controller.practiceHistory.first.score, 2);
   });

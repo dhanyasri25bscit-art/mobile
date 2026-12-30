@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
+import 'practice_result_screen.dart';
 
 class MatchGameScreen extends StatefulWidget {
   const MatchGameScreen({
@@ -168,10 +169,15 @@ class _MatchGameScreenState extends State<MatchGameScreen>
     _saving = true;
 
     final controller = AntoraScope.of(context);
+    final practicedIds = widget.pairs.map((p) => p.id).toList();
+    final previouslyMastered = practicedIds
+        .where((id) => controller.progressFor(id).masteryLevel == MasteryLevel.mastered)
+        .toSet();
+
     final session = await controller.recordPracticeSession(
       mode: PracticeMode.matchOpposites,
       topicId: widget.topicId,
-      practicedPairIds: widget.pairs.map((p) => p.id).toList(),
+      practicedPairIds: practicedIds,
       missedPairIds: _missedPairIds.toList(),
     );
 
@@ -181,10 +187,21 @@ class _MatchGameScreenState extends State<MatchGameScreen>
       return;
     }
 
-    setState(() {
-      _saving = false;
-      _completedSession = session;
-    });
+    final newlyMastered = practicedIds
+        .where((id) =>
+            !previouslyMastered.contains(id) &&
+            controller.progressFor(id).masteryLevel == MasteryLevel.mastered)
+        .toList(growable: false);
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => PracticeResultScreen(
+          session: session,
+          scopeLabel: widget.scopeLabel,
+          newlyMasteredPairIds: newlyMastered,
+        ),
+      ),
+    );
   }
 
   String _formatTime(int totalSeconds) {
