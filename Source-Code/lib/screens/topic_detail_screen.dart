@@ -289,57 +289,70 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
                 const SizedBox(height: AppSpacing.md),
 
                 // ── Pair List / Cards or Empty State ────────────────────────
-                if (filtered.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: AppSpacing.cardPadding,
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.filter_list_off_rounded,
-                            size: 36,
-                            color: colors.onSurfaceVariant,
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: filtered.isEmpty
+                      ? Card(
+                          key: const ValueKey('empty'),
+                          child: Padding(
+                            padding: AppSpacing.cardPadding,
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.filter_list_off_rounded,
+                                  size: 36,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                                Text(
+                                  'No pairs match "${_filter.label}"',
+                                  style: textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  'Try another filter or show all pairs in this topic.',
+                                  style: textTheme.bodySmall,
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: AppSpacing.md),
+                                TextButton(
+                                  onPressed: () =>
+                                      setState(() => _filter = _TopicFilter.all),
+                                  child: const Text('Show all pairs'),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Text(
-                            'No pairs match "${_filter.label}"',
-                            style: textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            'Try another filter or show all pairs in this topic.',
-                            style: textTheme.bodySmall,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          TextButton(
-                            onPressed: () => setState(() => _filter = _TopicFilter.all),
-                            child: const Text('Show all pairs'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                else
-                  for (var i = 0; i < filtered.length; i++) ...[
-                    if (_cardView)
-                      _PairCardItem(
-                        stepNumber: i + 1,
-                        pair: filtered[i],
-                        progress: controller.progressFor(filtered[i].id),
-                        onTap: () => _showPairSheet(controller, filtered[i]),
-                        onToggleBookmark: () => controller.toggleBookmark(filtered[i].id),
-                      )
-                    else
-                      _PairListItem(
-                        stepNumber: i + 1,
-                        pair: filtered[i],
-                        progress: controller.progressFor(filtered[i].id),
-                        onTap: () => _showPairSheet(controller, filtered[i]),
-                        onToggleBookmark: () => controller.toggleBookmark(filtered[i].id),
-                      ),
-                    const SizedBox(height: AppSpacing.sm + 2),
-                  ],
+                        )
+                      : Column(
+                          key: ValueKey('${_filter.name}_$_cardView'),
+                          children: [
+                            for (var i = 0; i < filtered.length; i++) ...[
+                              if (_cardView)
+                                _PairCardItem(
+                                  stepNumber: i + 1,
+                                  pair: filtered[i],
+                                  progress: controller.progressFor(filtered[i].id),
+                                  onTap: () =>
+                                      _showPairSheet(controller, filtered[i]),
+                                  onToggleBookmark: () =>
+                                      controller.toggleBookmark(filtered[i].id),
+                                )
+                              else
+                                _PairListItem(
+                                  stepNumber: i + 1,
+                                  pair: filtered[i],
+                                  progress: controller.progressFor(filtered[i].id),
+                                  onTap: () =>
+                                      _showPairSheet(controller, filtered[i]),
+                                  onToggleBookmark: () =>
+                                      controller.toggleBookmark(filtered[i].id),
+                                ),
+                              const SizedBox(height: AppSpacing.sm + 2),
+                            ],
+                          ],
+                        ),
+                ),
               ],
             ),
           ),
@@ -526,7 +539,10 @@ class _PairCardItem extends StatelessWidget {
                   const Spacer(),
                   IconButton(
                     onPressed: onToggleBookmark,
-                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(
+                      minWidth: AppSpacing.minTouchTarget,
+                      minHeight: AppSpacing.minTouchTarget,
+                    ),
                     tooltip: progress.isBookmarked ? 'Remove bookmark' : 'Save pair',
                     icon: Icon(
                       progress.isBookmarked ? Icons.bookmark : Icons.bookmark_border,

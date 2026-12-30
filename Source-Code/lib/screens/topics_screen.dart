@@ -34,7 +34,7 @@ class TopicsScreen extends StatelessWidget {
 
     return SafeArea(
       child: ListView(
-        padding: AppSpacing.screenPadding,
+        padding: AppSpacing.responsivePadding(context),
         children: [
           Text('Topics', style: textTheme.headlineMedium),
           const SizedBox(height: AppSpacing.xs),

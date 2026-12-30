@@ -42,7 +42,7 @@ class HistoryScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Progress & History')),
       body: ListView(
-        padding: AppSpacing.screenPadding,
+        padding: AppSpacing.responsivePadding(context),
         children: [
           // ── Overview Metrics ──────────────────────────────────────────────
           Row(

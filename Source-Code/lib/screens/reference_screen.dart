@@ -95,7 +95,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
 
     return SafeArea(
       child: ListView(
-        padding: AppSpacing.screenPadding,
+        padding: AppSpacing.responsivePadding(context),
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,62 +248,75 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
           const SizedBox(height: AppSpacing.xs),
 
           // ── Reference List or Empty State ─────────────────────────────────
-          if (filtered.isEmpty)
-            Card(
-              child: Padding(
-                padding: AppSpacing.cardPadding,
-                child: Column(
-                  children: [
-                    Icon(
-                      _emptyIcon(_activeTab),
-                      size: 40,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      _emptyTitle(_activeTab, hasFilter),
-                      style: textTheme.titleMedium,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      _emptySubtitle(_activeTab, hasFilter),
-                      style: textTheme.bodySmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    if (_activeTab == _ReferenceTab.custom) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      FilledButton.icon(
-                        onPressed: widget.onAddCustomPair ??
-                            () => CustomPairFormScreen.show(context),
-                        icon: const Icon(Icons.add_rounded),
-                        label: const Text('Add custom pair'),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: filtered.isEmpty
+                ? Card(
+                    key: ValueKey('empty_${_activeTab.name}_$hasFilter'),
+                    child: Padding(
+                      padding: AppSpacing.cardPadding,
+                      child: Column(
+                        children: [
+                          Icon(
+                            _emptyIcon(_activeTab),
+                            size: 40,
+                            color: colors.onSurfaceVariant,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            _emptyTitle(_activeTab, hasFilter),
+                            style: textTheme.titleMedium,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            _emptySubtitle(_activeTab, hasFilter),
+                            style: textTheme.bodySmall,
+                            textAlign: TextAlign.center,
+                          ),
+                          if (_activeTab == _ReferenceTab.custom) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            FilledButton.icon(
+                              onPressed: widget.onAddCustomPair ??
+                                  () => CustomPairFormScreen.show(context),
+                              icon: const Icon(Icons.add_rounded),
+                              label: const Text('Add custom pair'),
+                            ),
+                          ],
+                        ],
                       ),
+                    ),
+                  )
+                : Column(
+                    key: ValueKey('list_${_activeTab.name}_${filtered.length}'),
+                    children: [
+                      for (final pair in filtered) ...[
+                        _ReferencePairCard(
+                          pair: pair,
+                          topicName: controller.topicById(pair.topicId)?.name ??
+                              'Everyday',
+                          progress: controller.progressFor(pair.id),
+                          onTap: () => PairDetailScreen.show(context, pair),
+                          onToggleBookmark: () =>
+                              controller.toggleBookmark(pair.id),
+                          onEdit: pair.isCustom
+                              ? () {
+                                  if (widget.onEditCustomPair != null) {
+                                    widget.onEditCustomPair!(pair);
+                                  } else {
+                                    CustomPairFormScreen.show(
+                                      context,
+                                      existingPair: pair,
+                                    );
+                                  }
+                                }
+                              : null,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
                     ],
-                  ],
-                ),
-              ),
-            )
-          else
-            for (final pair in filtered) ...[
-              _ReferencePairCard(
-                pair: pair,
-                topicName: controller.topicById(pair.topicId)?.name ?? 'Everyday',
-                progress: controller.progressFor(pair.id),
-                onTap: () => PairDetailScreen.show(context, pair),
-                onToggleBookmark: () => controller.toggleBookmark(pair.id),
-                onEdit: pair.isCustom
-                    ? () {
-                        if (widget.onEditCustomPair != null) {
-                          widget.onEditCustomPair!(pair);
-                        } else {
-                          CustomPairFormScreen.show(context, existingPair: pair);
-                        }
-                      }
-                    : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
+                  ),
+          ),
 
           if (filtered.isNotEmpty && widget.onAddCustomPair == null)
             Padding(
@@ -416,13 +429,19 @@ class _ReferencePairCard extends StatelessWidget {
                   if (onEdit != null)
                     IconButton(
                       onPressed: onEdit,
-                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: AppSpacing.minTouchTarget,
+                        minHeight: AppSpacing.minTouchTarget,
+                      ),
                       tooltip: 'Edit custom pair',
                       icon: const Icon(Icons.edit_outlined, size: 20),
                     ),
                   IconButton(
                     onPressed: onToggleBookmark,
-                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(
+                      minWidth: AppSpacing.minTouchTarget,
+                      minHeight: AppSpacing.minTouchTarget,
+                    ),
                     tooltip: progress.isBookmarked
                         ? 'Remove bookmark'
                         : 'Save pair',

@@ -112,7 +112,7 @@ class _PracticeResultScreenState extends State<PracticeResultScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Session Results')),
       body: ListView(
-        padding: AppSpacing.screenPadding,
+        padding: AppSpacing.responsivePadding(context),
         children: [
           // ── Hero Score & Accuracy Summary ─────────────────────────────────
           Card(
@@ -120,37 +120,42 @@ class _PracticeResultScreenState extends State<PracticeResultScreen> {
               padding: AppSpacing.cardPadding,
               child: Column(
                 children: [
-                  SizedBox(
-                    width: 108,
-                    height: 108,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        SizedBox(
-                          width: 108,
-                          height: 108,
-                          child: CircularProgressIndicator(
-                            value: session.accuracy.clamp(0.0, 1.0),
-                            strokeWidth: 10,
-                            strokeCap: StrokeCap.round,
-                            backgroundColor: colors.surfaceContainerHighest,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(highlightColor),
-                          ),
-                        ),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '$percent%',
-                              style: textTheme.headlineMedium?.copyWith(
-                                color: highlightColor,
-                              ),
+                  Semantics(
+                    label:
+                        '$percent percent accuracy, ${session.score} out of ${session.total} correct',
+                    container: true,
+                    child: SizedBox(
+                      width: 108,
+                      height: 108,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          SizedBox(
+                            width: 108,
+                            height: 108,
+                            child: CircularProgressIndicator(
+                              value: session.accuracy.clamp(0.0, 1.0),
+                              strokeWidth: 10,
+                              strokeCap: StrokeCap.round,
+                              backgroundColor: colors.surfaceContainerHighest,
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(highlightColor),
                             ),
-                            Text('Accuracy', style: textTheme.labelSmall),
-                          ],
-                        ),
-                      ],
+                          ),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '$percent%',
+                                style: textTheme.headlineMedium?.copyWith(
+                                  color: highlightColor,
+                                ),
+                              ),
+                              Text('Accuracy', style: textTheme.labelSmall),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),

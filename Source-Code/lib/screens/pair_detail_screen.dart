@@ -659,14 +659,16 @@ class _StepQuickCheck extends StatelessWidget {
                               : polarity.antonymAccent,
                         ),
                         const SizedBox(width: AppSpacing.xs + 2),
-                        Text(
-                          isCorrect
-                              ? 'Nice work! Progress updated.'
-                              : 'Close! The opposite is “${pair.antonym}”.',
-                          style: textTheme.labelLarge?.copyWith(
-                            color: isCorrect
-                                ? polarity.onMasteredContainer
-                                : polarity.onAntonymContainer,
+                        Expanded(
+                          child: Text(
+                            isCorrect
+                                ? 'Nice work! Progress updated.'
+                                : 'Close! The opposite is “${pair.antonym}”.',
+                            style: textTheme.labelLarge?.copyWith(
+                              color: isCorrect
+                                  ? polarity.onMasteredContainer
+                                  : polarity.onAntonymContainer,
+                            ),
                           ),
                         ),
                       ],
@@ -687,7 +689,10 @@ class _StepQuickCheck extends StatelessWidget {
                         style: TextButton.styleFrom(
                           foregroundColor: colors.onSurface,
                           padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, 32),
+                          minimumSize: const Size(
+                            AppSpacing.minTouchTarget,
+                            AppSpacing.minTouchTarget,
+                          ),
                         ),
                         child: const Text('Try again'),
                       ),

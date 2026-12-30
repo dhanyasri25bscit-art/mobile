@@ -284,7 +284,10 @@ class _QuizScreenState extends State<QuizScreen> {
                             onPressed: () => setState(() => _showHint = !_showHint),
                             style: TextButton.styleFrom(
                               padding: EdgeInsets.zero,
-                              minimumSize: const Size(0, 36),
+                              minimumSize: const Size(
+                                AppSpacing.minTouchTarget,
+                                AppSpacing.minTouchTarget,
+                              ),
                             ),
                             icon: Icon(
                               _showHint

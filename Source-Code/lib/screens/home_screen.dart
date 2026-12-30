@@ -56,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return SafeArea(
       child: ListView(
-        padding: AppSpacing.screenPadding,
+        padding: AppSpacing.responsivePadding(context),
         children: [
           // ── Header with Streak Badge ──────────────────────────────────────
           Row(
@@ -189,69 +189,25 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: AppSpacing.lg),
 
           // ── Daily Practice Goal Card (Ring + Bar) ─────────────────────────
-          Card(
-            child: Padding(
-              padding: AppSpacing.compactCardPadding,
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 62,
-                    height: 62,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        CircularProgressIndicator(
-                          value: goalProgress,
-                          strokeWidth: 7,
-                          strokeCap: StrokeCap.round,
-                          backgroundColor: colors.surfaceContainerHighest,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            goalProgress >= 1.0
-                                ? polarity.mastered
-                                : polarity.wordAccent,
-                          ),
-                        ),
-                        Text(
-                          '${(goalProgress * 100).round()}%',
-                          style: textTheme.labelMedium?.copyWith(
-                            color: colors.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.lg),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text('Daily Goal', style: textTheme.titleMedium),
-                            Text(
-                              '$todayCount / $dailyGoal pairs',
-                              style: textTheme.labelMedium?.copyWith(
-                                color: goalProgress >= 1.0
-                                    ? polarity.mastered
-                                    : polarity.wordAccent,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          goalProgress >= 1.0
-                              ? 'Goal reached — great consistency today!'
-                              : '${dailyGoal - todayCount} more to hit your daily target.',
-                          style: textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        ClipRRect(
-                          borderRadius: AppRadius.full,
-                          child: LinearProgressIndicator(
+          Semantics(
+            label:
+                'Daily goal: $todayCount of $dailyGoal pairs practiced, ${(goalProgress * 100).round()} percent complete',
+            container: true,
+            child: Card(
+              child: Padding(
+                padding: AppSpacing.compactCardPadding,
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 62,
+                      height: 62,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          CircularProgressIndicator(
                             value: goalProgress,
-                            minHeight: 6,
+                            strokeWidth: 7,
+                            strokeCap: StrokeCap.round,
                             backgroundColor: colors.surfaceContainerHighest,
                             valueColor: AlwaysStoppedAnimation<Color>(
                               goalProgress >= 1.0
@@ -259,11 +215,62 @@ class _HomeScreenState extends State<HomeScreen> {
                                   : polarity.wordAccent,
                             ),
                           ),
-                        ),
-                      ],
+                          Text(
+                            '${(goalProgress * 100).round()}%',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: colors.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: AppSpacing.lg),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: AppSpacing.sm,
+                            children: [
+                              Text('Daily Goal', style: textTheme.titleMedium),
+                              Text(
+                                '$todayCount / $dailyGoal pairs',
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: goalProgress >= 1.0
+                                      ? polarity.mastered
+                                      : polarity.wordAccent,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            goalProgress >= 1.0
+                                ? 'Goal reached — great consistency today!'
+                                : '${dailyGoal - todayCount} more to hit your daily target.',
+                            style: textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          ClipRRect(
+                            borderRadius: AppRadius.full,
+                            child: LinearProgressIndicator(
+                              value: goalProgress,
+                              minHeight: 6,
+                              backgroundColor: colors.surfaceContainerHighest,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                goalProgress >= 1.0
+                                    ? polarity.mastered
+                                    : polarity.wordAccent,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -452,23 +459,31 @@ class _PairOfDayCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: AppRadius.full,
-                ),
-                child: Text(
-                  'PAIR OF THE DAY · $topicName'.toUpperCase(),
-                  style: textTheme.labelSmall?.copyWith(color: Colors.white),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: AppRadius.full,
+                  ),
+                  child: Text(
+                    'PAIR OF THE DAY · $topicName'.toUpperCase(),
+                    style: textTheme.labelSmall?.copyWith(color: Colors.white),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: AppSpacing.sm),
               IconButton(
                 onPressed: onToggleBookmark,
+                constraints: const BoxConstraints(
+                  minWidth: AppSpacing.minTouchTarget,
+                  minHeight: AppSpacing.minTouchTarget,
+                ),
                 tooltip: isBookmarked ? 'Remove bookmark' : 'Save to reference',
                 icon: Icon(
                   isBookmarked ? Icons.bookmark : Icons.bookmark_border,

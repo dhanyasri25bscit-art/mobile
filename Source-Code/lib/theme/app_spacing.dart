@@ -18,6 +18,20 @@ abstract final class AppSpacing {
   static const EdgeInsets cardPadding = EdgeInsets.all(xl);
   static const EdgeInsets compactCardPadding = EdgeInsets.all(lg);
   static const EdgeInsets chipPadding = EdgeInsets.symmetric(horizontal: md, vertical: sm);
+
+  /// Responsive screen padding adapting across compact phones (< 360dp) and
+  /// wide phones/tablets (> 600dp).
+  static EdgeInsets responsivePadding(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= 720) {
+      final horizontal = (width - 640) / 2;
+      return EdgeInsets.fromLTRB(horizontal, lg, horizontal, xxl);
+    }
+    if (width < 360) {
+      return const EdgeInsets.fromLTRB(lg, md, lg, xxl);
+    }
+    return screenPadding;
+  }
 }
 
 /// Shared corner radius tokens for cards, controls, badges, and sheets.

@@ -105,7 +105,7 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
-        padding: AppSpacing.screenPadding,
+        padding: AppSpacing.responsivePadding(context),
         children: [
           // ── Appearance ────────────────────────────────────────────────────
           Text('Appearance', style: textTheme.titleLarge),

@@ -141,12 +141,7 @@ class _SearchScreenState extends State<SearchScreen> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          AppSpacing.sm,
-          AppSpacing.xl,
-          AppSpacing.xxl,
-        ),
+        padding: AppSpacing.responsivePadding(context).copyWith(top: AppSpacing.sm),
         children: [
           // ── Bookmark & Quick Filter Row ───────────────────────────────────
           SizedBox(
@@ -267,73 +262,83 @@ class _SearchScreenState extends State<SearchScreen> {
           const SizedBox(height: AppSpacing.xs),
 
           // ── Empty State or Results ────────────────────────────────────────
-          if (results.isEmpty)
-            Card(
-              child: Padding(
-                padding: AppSpacing.cardPadding,
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.search_off_rounded,
-                      size: 40,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'No matching antonym pairs',
-                      style: textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      'Try a broader keyword, remove a filter, or tap one of the suggestions below.',
-                      style: textTheme.bodySmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      children: [
-                        for (final suggestion in _suggestions.take(4))
-                          ActionChip(
-                            label: Text(suggestion),
-                            onPressed: () {
-                              setState(() {
-                                _selectedTopicId = null;
-                                _selectedDifficulty = null;
-                                _selectedPos = null;
-                                _bookmarkedOnly = false;
-                                _queryController.text = suggestion;
-                              });
-                            },
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: results.isEmpty
+                ? Card(
+                    key: const ValueKey('search_empty'),
+                    child: Padding(
+                      padding: AppSpacing.cardPadding,
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.search_off_rounded,
+                            size: 40,
+                            color: colors.onSurfaceVariant,
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    FilledButton.tonalIcon(
-                      onPressed: () => CustomPairFormScreen.show(
-                        context,
-                        initialTopicId: _selectedTopicId,
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            'No matching antonym pairs',
+                            style: textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Try a broader keyword, remove a filter, or tap one of the suggestions below.',
+                            style: textTheme.bodySmall,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.xs,
+                            children: [
+                              for (final suggestion in _suggestions.take(4))
+                                ActionChip(
+                                  label: Text(suggestion),
+                                  onPressed: () {
+                                    setState(() {
+                                      _selectedTopicId = null;
+                                      _selectedDifficulty = null;
+                                      _selectedPos = null;
+                                      _bookmarkedOnly = false;
+                                      _queryController.text = suggestion;
+                                    });
+                                  },
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          FilledButton.tonalIcon(
+                            onPressed: () => CustomPairFormScreen.show(
+                              context,
+                              initialTopicId: _selectedTopicId,
+                            ),
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                            label: const Text('Add custom pair'),
+                          ),
+                        ],
                       ),
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Add custom pair'),
                     ),
-                  ],
-                ),
-              ),
-            )
-          else
-            for (final pair in results) ...[
-              _SearchResultCard(
-                pair: pair,
-                topicName: controller.topicById(pair.topicId)?.name ?? 'Everyday',
-                progress: controller.progressFor(pair.id),
-                onTap: () => PairDetailScreen.show(context, pair),
-                onToggleBookmark: () => controller.toggleBookmark(pair.id),
-              ),
-              const SizedBox(height: AppSpacing.sm + 2),
-            ],
+                  )
+                : Column(
+                    key: ValueKey('search_results_${results.length}'),
+                    children: [
+                      for (final pair in results) ...[
+                        _SearchResultCard(
+                          pair: pair,
+                          topicName: controller.topicById(pair.topicId)?.name ??
+                              'Everyday',
+                          progress: controller.progressFor(pair.id),
+                          onTap: () => PairDetailScreen.show(context, pair),
+                          onToggleBookmark: () =>
+                              controller.toggleBookmark(pair.id),
+                        ),
+                        const SizedBox(height: AppSpacing.sm + 2),
+                      ],
+                    ],
+                  ),
+          ),
         ],
       ),
     );

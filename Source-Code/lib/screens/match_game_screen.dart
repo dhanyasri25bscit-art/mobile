@@ -531,46 +531,52 @@ class _MatchTile extends StatelessWidget {
       borderWidth = 2.0;
     }
 
-    final tile = Material(
-      color: bg,
-      borderRadius: AppRadius.cardMd,
-      child: InkWell(
-        onTap: isMatched ? null : onTap,
+    final tile = Semantics(
+      button: !isMatched,
+      selected: isSelected,
+      label:
+          '$label, ${isLeft ? 'word' : 'antonym'}${isMatched ? ', matched' : isMismatched ? ', mismatch' : ''}',
+      child: Material(
+        color: bg,
         borderRadius: AppRadius.cardMd,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          constraints: const BoxConstraints(
-            minHeight: AppSpacing.minTouchTarget + 10,
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.md,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.cardMd,
-            border: Border.all(color: border, width: borderWidth),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: textTheme.titleSmall?.copyWith(
-                    color: fg,
-                    fontWeight: FontWeight.w700,
+        child: InkWell(
+          onTap: isMatched ? null : onTap,
+          borderRadius: AppRadius.cardMd,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.minTouchTarget + 10,
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: AppRadius.cardMd,
+              border: Border.all(color: border, width: borderWidth),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: textTheme.titleSmall?.copyWith(
+                      color: fg,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              if (isMatched)
-                Icon(
-                  Icons.check_circle_rounded,
-                  size: 18,
-                  color: polarity.mastered,
-                ),
-            ],
+                if (isMatched)
+                  Icon(
+                    Icons.check_circle_rounded,
+                    size: 18,
+                    color: polarity.mastered,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

@@ -251,8 +251,10 @@ class _FlashcardScreenState extends State<FlashcardScreen>
             ),
             child: Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.sm,
                   children: [
                     Text(
                       'Card ${_currentIndex + 1} of ${widget.pairs.length}',
@@ -303,28 +305,34 @@ class _FlashcardScreenState extends State<FlashcardScreen>
                   color: polarity.learningContainer,
                   foreground: polarity.onLearningContainer,
                 ),
-                child: GestureDetector(
-                  onTap: _toggleFlip,
-                  child: AnimatedBuilder(
-                    animation: _flipAnimation,
-                    builder: (context, _) {
-                      final angle = _flipAnimation.value * math.pi;
-                      final showBack = angle > math.pi / 2;
+                child: Semantics(
+                  button: true,
+                  label: _isFlipped
+                      ? 'Flashcard back showing ${pair.word} opposite ${pair.antonym}. Tap to show front.'
+                      : 'Flashcard front showing ${pair.word}. Tap to flip and reveal opposite.',
+                  child: GestureDetector(
+                    onTap: _toggleFlip,
+                    child: AnimatedBuilder(
+                      animation: _flipAnimation,
+                      builder: (context, _) {
+                        final angle = _flipAnimation.value * math.pi;
+                        final showBack = angle > math.pi / 2;
 
-                      return Transform(
-                        alignment: Alignment.center,
-                        transform: Matrix4.identity()
-                          ..setEntry(3, 2, 0.001)
-                          ..rotateY(angle),
-                        child: showBack
-                            ? Transform(
-                                alignment: Alignment.center,
-                                transform: Matrix4.identity()..rotateY(math.pi),
-                                child: _FlashcardBack(pair: pair),
-                              )
-                            : _FlashcardFront(pair: pair),
-                      );
-                    },
+                        return Transform(
+                          alignment: Alignment.center,
+                          transform: Matrix4.identity()
+                            ..setEntry(3, 2, 0.001)
+                            ..rotateY(angle),
+                          child: showBack
+                              ? Transform(
+                                  alignment: Alignment.center,
+                                  transform: Matrix4.identity()..rotateY(math.pi),
+                                  child: _FlashcardBack(pair: pair),
+                                )
+                              : _FlashcardFront(pair: pair),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),

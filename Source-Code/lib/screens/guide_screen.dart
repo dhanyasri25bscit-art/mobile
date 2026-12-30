@@ -16,7 +16,7 @@ class GuideScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Antonym Guide')),
       body: ListView(
-        padding: AppSpacing.screenPadding,
+        padding: AppSpacing.responsivePadding(context),
         children: [
           Text(
             'Understand how opposites work in everyday English so you can choose the clearest word every time.',
@@ -234,10 +234,12 @@ class _InteractiveGuideTypeCard extends StatelessWidget {
           AppSpacing.lg,
           AppSpacing.lg,
         ),
-        title: Row(
+        title: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
           children: [
-            Expanded(child: Text(title, style: textTheme.titleLarge)),
-            const SizedBox(width: AppSpacing.sm),
+            Text(title, style: textTheme.titleLarge),
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,

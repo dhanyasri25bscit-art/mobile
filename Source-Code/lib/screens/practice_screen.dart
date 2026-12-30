@@ -170,7 +170,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
     return SafeArea(
       child: ListView(
-        padding: AppSpacing.screenPadding,
+        padding: AppSpacing.responsivePadding(context),
         children: [
           Text('Practice', style: textTheme.headlineMedium),
           const SizedBox(height: AppSpacing.xs),

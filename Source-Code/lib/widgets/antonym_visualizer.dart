@@ -322,27 +322,36 @@ class _GradableSpectrumBar extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
               child: Text(
                 leftWord,
                 style: textTheme.labelSmall?.copyWith(color: polarity.wordAccent),
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Text(
-              'mild · middle ground · strong',
-              style: textTheme.labelSmall?.copyWith(
-                color: colors.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
+            const SizedBox(width: AppSpacing.xs),
+            Flexible(
+              flex: 2,
+              child: Text(
+                'mild · middle ground · strong',
+                textAlign: TextAlign.center,
+                style: textTheme.labelSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
                 rightWord,
                 textAlign: TextAlign.end,
                 style: textTheme.labelSmall?.copyWith(color: polarity.antonymAccent),
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
