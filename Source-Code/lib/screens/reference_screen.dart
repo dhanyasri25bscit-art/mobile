@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/antonym_visualizer.dart';
+import 'custom_pair_form_screen.dart';
 import 'pair_detail_screen.dart';
 
 enum _ReferenceTab {
@@ -117,12 +118,12 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                   tooltip: 'Copy or export reference list',
                   icon: const Icon(Icons.ios_share_rounded),
                 ),
-              if (widget.onAddCustomPair != null)
-                IconButton.filledTonal(
-                  onPressed: widget.onAddCustomPair,
-                  tooltip: 'Add custom pair',
-                  icon: const Icon(Icons.add_rounded),
-                ),
+              IconButton.filledTonal(
+                onPressed: widget.onAddCustomPair ??
+                    () => CustomPairFormScreen.show(context),
+                tooltip: 'Add custom pair',
+                icon: const Icon(Icons.add_rounded),
+              ),
             ],
           ),
 
@@ -254,11 +255,11 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                       style: textTheme.bodySmall,
                       textAlign: TextAlign.center,
                     ),
-                    if (_activeTab == _ReferenceTab.custom &&
-                        widget.onAddCustomPair != null) ...[
+                    if (_activeTab == _ReferenceTab.custom) ...[
                       const SizedBox(height: AppSpacing.md),
                       FilledButton.icon(
-                        onPressed: widget.onAddCustomPair,
+                        onPressed: widget.onAddCustomPair ??
+                            () => CustomPairFormScreen.show(context),
                         icon: const Icon(Icons.add_rounded),
                         label: const Text('Add custom pair'),
                       ),
@@ -275,8 +276,14 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                 progress: controller.progressFor(pair.id),
                 onTap: () => PairDetailScreen.show(context, pair),
                 onToggleBookmark: () => controller.toggleBookmark(pair.id),
-                onEdit: pair.isCustom && widget.onEditCustomPair != null
-                    ? () => widget.onEditCustomPair!(pair)
+                onEdit: pair.isCustom
+                    ? () {
+                        if (widget.onEditCustomPair != null) {
+                          widget.onEditCustomPair!(pair);
+                        } else {
+                          CustomPairFormScreen.show(context, existingPair: pair);
+                        }
+                      }
                     : null,
               ),
               const SizedBox(height: AppSpacing.md),

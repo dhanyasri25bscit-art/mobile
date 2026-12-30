@@ -5,6 +5,7 @@ import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/topic_icons.dart';
 import '../widgets/antonym_visualizer.dart';
+import 'custom_pair_form_screen.dart';
 import 'pair_detail_screen.dart';
 
 enum _TopicFilter {
@@ -101,7 +102,19 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.topic.name)),
+      appBar: AppBar(
+        title: Text(widget.topic.name),
+        actions: [
+          IconButton(
+            onPressed: () => CustomPairFormScreen.show(
+              context,
+              initialTopicId: widget.topic.id,
+            ),
+            tooltip: 'Add custom pair to this topic',
+            icon: const Icon(Icons.add_rounded),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(
