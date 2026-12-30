@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/topic_icons.dart';
+import 'history_screen.dart';
 import 'search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -80,7 +81,11 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: AppSpacing.xs),
               Semantics(
                 label: '$streakDays day practice streak',
-                child: Container(
+                button: true,
+                child: InkWell(
+                  onTap: () => HistoryScreen.show(context),
+                  borderRadius: AppRadius.full,
+                  child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md,
                     vertical: AppSpacing.sm,
@@ -117,6 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             ],

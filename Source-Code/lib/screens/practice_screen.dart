@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import 'flashcard_screen.dart';
+import 'history_screen.dart';
 import 'match_game_screen.dart';
 import 'quiz_screen.dart';
 
@@ -344,7 +345,16 @@ class _PracticeScreenState extends State<PracticeScreen> {
           const SizedBox(height: AppSpacing.xxl),
 
           // ── Compact Recent Practice Summary ───────────────────────────────
-          Text('Recent Practice', style: textTheme.titleLarge),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Recent Practice', style: textTheme.titleLarge),
+              TextButton(
+                onPressed: () => HistoryScreen.show(context),
+                child: const Text('View history'),
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.sm),
           if (history.isEmpty)
             Card(
