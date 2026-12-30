@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:antora/models/models.dart';
 import 'package:antora/providers/antora_controller.dart';
 import 'package:antora/screens/custom_pair_form_screen.dart';
 import 'package:antora/services/storage_service.dart';
@@ -10,20 +11,56 @@ import 'package:antora/theme/app_theme.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  Future<void> pumpHost(
+    WidgetTester tester,
+    AntoraController controller, {
+    AntonymPair? existingPair,
+    String? initialTopicId,
+  }) async {
+    await tester.pumpWidget(
+      AntoraScope(
+        controller: controller,
+        child: MaterialApp(
+          key: UniqueKey(),
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: FilledButton(
+                  onPressed: () => CustomPairFormScreen.show(
+                    context,
+                    existingPair: existingPair,
+                    initialTopicId: initialTopicId,
+                  ),
+                  child: const Text('Open Form'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open Form'));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('CustomPairFormScreen validates, adds, edits, and deletes custom pairs', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final storage = await StorageService.create();
     final controller = AntoraController(storage: storage);
     await controller.load();
 
-    await tester.pumpWidget(
-      AntoraScope(
-        controller: controller,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const CustomPairFormScreen(initialTopicId: 'daily'),
-        ),
-      ),
+    await pumpHost(tester, controller, initialTopicId: 'daily');
+
+    final formScroll = find
+        .descendant(
+          of: find.byType(SingleChildScrollView),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final addButton = find.descendant(
+      of: find.byType(Form),
+      matching: find.text('Add Custom Pair'),
     );
 
     // Rejects identical word and antonym
@@ -33,34 +70,24 @@ void main() {
       find.widgetWithText(TextFormField, 'Simple Explanation *'),
       'Testing duplicate rejection.',
     );
-    await tester.scrollUntilVisible(
-      find.text('Add Custom Pair').last,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Add Custom Pair').last);
+    FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Must differ from word'),
-      -200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.drag(formScroll, const Offset(0, -800));
+    await tester.pumpAndSettle();
+    await tester.tap(addButton);
+    await tester.pumpAndSettle();
     expect(find.text('Must differ from word'), findsOneWidget);
     expect(controller.customPairs, isEmpty);
 
     // Accepts valid entry
-    await tester.scrollUntilVisible(
-      find.widgetWithText(TextFormField, 'Antonym *'),
-      -200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(find.widgetWithText(TextFormField, 'Antonym *'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Antonym *'), 'tense');
-    await tester.scrollUntilVisible(
-      find.text('Add Custom Pair').last,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Add Custom Pair').last);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.drag(formScroll, const Offset(0, -800));
+    await tester.pumpAndSettle();
+    await tester.tap(addButton);
     await tester.pumpAndSettle();
 
     expect(controller.customPairs.length, 1);
@@ -68,38 +95,27 @@ void main() {
     expect(created.word, 'calm');
     expect(created.antonym, 'tense');
     expect(controller.pairsForTopic('daily').map((p) => p.id), contains(created.id));
+    expect(find.text('Open Form'), findsOneWidget);
 
-    // Edit & Delete
-    await tester.pumpWidget(
-      AntoraScope(
-        controller: controller,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: CustomPairFormScreen(existingPair: created),
-        ),
-      ),
-    );
+    // Edit existing custom pair
+    await pumpHost(tester, controller, existingPair: created);
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Simple Explanation *'),
       'Updated explanation.',
     );
-    await tester.scrollUntilVisible(
-      find.text('Save Changes'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.drag(formScroll, const Offset(0, -800));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save Changes'));
     await tester.pumpAndSettle();
     expect(controller.pairById(created.id)?.simpleExplanation, 'Updated explanation.');
 
-    await tester.pumpWidget(
-      AntoraScope(
-        controller: controller,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: CustomPairFormScreen(existingPair: controller.pairById(created.id)),
-        ),
-      ),
+    // Delete existing custom pair
+    await pumpHost(
+      tester,
+      controller,
+      existingPair: controller.pairById(created.id),
     );
     await tester.tap(find.byIcon(Icons.delete_outline_rounded));
     await tester.pumpAndSettle();
