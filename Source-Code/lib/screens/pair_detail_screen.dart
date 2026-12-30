@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/antonym_visualizer.dart';
+import 'custom_pair_form_screen.dart';
 
 /// Guided 3-step interactive detail view for learning, visualizing, checking,
 /// bookmarking, and annotating an [AntonymPair].
@@ -118,6 +119,18 @@ class _PairDetailScreenState extends State<PairDetailScreen> {
       appBar: AppBar(
         title: Text(topic?.name ?? 'Pair Details'),
         actions: [
+          if (pair.isCustom)
+            IconButton(
+              onPressed: () async {
+                await CustomPairFormScreen.show(context, existingPair: pair);
+                if (!context.mounted) return;
+                if (controller.pairById(pair.id) == null) {
+                  Navigator.of(context).pop();
+                }
+              },
+              tooltip: 'Edit custom pair',
+              icon: const Icon(Icons.edit_outlined),
+            ),
           IconButton(
             onPressed: () => controller.toggleBookmark(pair.id),
             tooltip:

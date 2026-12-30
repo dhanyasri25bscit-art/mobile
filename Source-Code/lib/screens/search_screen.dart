@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
+import 'custom_pair_form_screen.dart';
 import 'pair_detail_screen.dart';
 
 /// Fast global search and multi-filter screen across words, antonyms,
@@ -308,6 +309,15 @@ class _SearchScreenState extends State<SearchScreen> {
                             },
                           ),
                       ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    FilledButton.tonalIcon(
+                      onPressed: () => CustomPairFormScreen.show(
+                        context,
+                        initialTopicId: _selectedTopicId,
+                      ),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('Add custom pair'),
                     ),
                   ],
                 ),
