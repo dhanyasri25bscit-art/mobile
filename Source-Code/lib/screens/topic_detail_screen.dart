@@ -5,6 +5,7 @@ import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/topic_icons.dart';
 import '../widgets/antonym_visualizer.dart';
+import '../widgets/export_reference_sheet.dart';
 import 'custom_pair_form_screen.dart';
 import 'pair_detail_screen.dart';
 
@@ -105,6 +106,16 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
       appBar: AppBar(
         title: Text(widget.topic.name),
         actions: [
+          if (filtered.isNotEmpty)
+            IconButton(
+              onPressed: () => ExportReferenceSheet.show(
+                context,
+                title: widget.topic.name,
+                pairs: filtered,
+              ),
+              tooltip: 'Export topic list',
+              icon: const Icon(Icons.ios_share_rounded),
+            ),
           IconButton(
             onPressed: () => CustomPairFormScreen.show(
               context,

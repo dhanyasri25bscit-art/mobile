@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/antonym_visualizer.dart';
+import '../widgets/export_reference_sheet.dart';
 import 'custom_pair_form_screen.dart';
 
 /// Guided 3-step interactive detail view for learning, visualizing, checking,
@@ -119,6 +120,16 @@ class _PairDetailScreenState extends State<PairDetailScreen> {
       appBar: AppBar(
         title: Text(topic?.name ?? 'Pair Details'),
         actions: [
+          IconButton(
+            onPressed: () => ExportReferenceSheet.show(
+              context,
+              title: '${pair.word} ↔ ${pair.antonym}',
+              pairs: [pair],
+              isSinglePair: true,
+            ),
+            tooltip: 'Copy pair',
+            icon: const Icon(Icons.copy_rounded),
+          ),
           if (pair.isCustom)
             IconButton(
               onPressed: () async {

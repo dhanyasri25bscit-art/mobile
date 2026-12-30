@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/antonym_visualizer.dart';
+import '../widgets/export_reference_sheet.dart';
 import 'custom_pair_form_screen.dart';
 import 'pair_detail_screen.dart';
 
@@ -112,9 +113,24 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                   ],
                 ),
               ),
-              if (widget.onExportReference != null && filtered.isNotEmpty)
+              if (filtered.isNotEmpty)
                 IconButton(
-                  onPressed: () => widget.onExportReference!(filtered),
+                  onPressed: () {
+                    if (widget.onExportReference != null) {
+                      widget.onExportReference!(filtered);
+                    } else {
+                      final title = switch (_activeTab) {
+                        _ReferenceTab.saved => 'Saved Antonym Pairs',
+                        _ReferenceTab.custom => 'My Custom Antonym Pairs',
+                        _ReferenceTab.notes => 'Annotated Antonym Pairs',
+                      };
+                      ExportReferenceSheet.show(
+                        context,
+                        title: title,
+                        pairs: filtered,
+                      );
+                    }
+                  },
                   tooltip: 'Copy or export reference list',
                   icon: const Icon(Icons.ios_share_rounded),
                 ),
