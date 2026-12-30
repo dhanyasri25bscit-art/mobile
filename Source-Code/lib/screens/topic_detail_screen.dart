@@ -5,6 +5,7 @@ import '../providers/antora_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/topic_icons.dart';
 import '../widgets/antonym_visualizer.dart';
+import 'pair_detail_screen.dart';
 
 enum _TopicFilter {
   all('All'),
@@ -72,36 +73,7 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
       widget.onPairSelected!(pair);
       return;
     }
-
-    final textTheme = Theme.of(context).textTheme;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: AppSpacing.screenPadding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AntonymVisualizer(pair: pair),
-              const SizedBox(height: AppSpacing.lg),
-              Text('Simple explanation', style: textTheme.labelLarge),
-              const SizedBox(height: AppSpacing.xs),
-              Text(pair.simpleExplanation, style: textTheme.bodyMedium),
-              const SizedBox(height: AppSpacing.md),
-              Text('Everyday examples', style: textTheme.labelLarge),
-              const SizedBox(height: AppSpacing.xs),
-              Text('• ${pair.wordExample}', style: textTheme.bodySmall),
-              const SizedBox(height: AppSpacing.xs),
-              Text('• ${pair.antonymExample}', style: textTheme.bodySmall),
-              const SizedBox(height: AppSpacing.lg),
-            ],
-          ),
-        ),
-      ),
-    );
+    PairDetailScreen.show(context, pair);
   }
 
   @override
